@@ -54,11 +54,14 @@ img,svg{display:block;max-width:100%}
 }
 
 /* ---------- SCROLL PROGRESS ---------- */
+/* FIX: dulu width dianimasikan -> memicu layout tiap frame.
+   Sekarang scaleX (composited), nilai di-set script.js per frame. */
 #progress{
-  position:fixed;top:0;left:0;height:2px;width:0;z-index:100;
+  position:fixed;top:0;left:0;height:2px;width:100%;z-index:100;
   background:linear-gradient(90deg,var(--accent-deep),var(--accent));
   box-shadow:0 0 12px rgba(169,194,244,.6);
-  transition:width .1s linear;
+  transform:scaleX(0);transform-origin:0 50%;
+  will-change:transform;
 }
 
 /* ---------- NAV ---------- */
@@ -97,7 +100,8 @@ nav.stuck .nav-in{height:56px}
 }
 .nav-cta{
   padding:8px 16px;border-radius:9px;background:var(--text);color:#08080A;
-  font-weight:600;font-size:13.5px;transition:.18s;
+  font-weight:600;font-size:13.5px;
+  transition:background .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease;
 }
 .nav-cta:hover{background:#fff;transform:translateY(-1px)}
 .nav-cta.active::after{display:none}
@@ -124,11 +128,12 @@ header{position:relative;padding:96px 0 80px;overflow:hidden;text-align:center}
 .aurora{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .aurora span{position:absolute;border-radius:50%;filter:blur(100px);opacity:.45}
 .a1{width:560px;height:560px;background:#2A4A8F;top:-220px;left:50%;
-  transform:translateX(-50%);animation:drift1 20s ease-in-out infinite}
+  transform:translateX(-50%);animation:drift1 20s ease-in-out infinite;
+  will-change:transform}
 .a2{width:400px;height:400px;background:#4A3A8F;top:60px;left:2%;
-  animation:drift2 24s ease-in-out infinite}
+  animation:drift2 24s ease-in-out infinite;will-change:transform}
 .a3{width:360px;height:360px;background:#1E5A6B;top:140px;right:0;
-  animation:drift3 28s ease-in-out infinite}
+  animation:drift3 28s ease-in-out infinite;will-change:transform}
 @keyframes drift1{
   0%,100%{transform:translateX(-50%) translateY(0) scale(1)}
   50%{transform:translateX(-50%) translateY(40px) scale(1.12)}
@@ -142,12 +147,18 @@ header{position:relative;padding:96px 0 80px;overflow:hidden;text-align:center}
   50%{transform:translate(-40px,30px) scale(1.1)}
 }
 
-/* spotlight mengikuti kursor — CSS var diisi script.js */
+/* spotlight mengikuti kursor — CSS var (px) diisi script.js.
+   FIX: dulu `background` dianimasikan -> repaint gradient tiap frame.
+   Sekarang blob gradient digeser via translate3d (composited). */
 .spot{
-  position:absolute;inset:0;pointer-events:none;z-index:1;
-  background:radial-gradient(520px circle at var(--mx,50%) var(--my,20%),
-    rgba(55,92,158,.16),transparent 62%);
-  transition:background .12s linear;
+  position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden;
+}
+.spot::before{
+  content:"";position:absolute;top:0;left:0;
+  width:1040px;height:1040px;margin:-520px 0 0 -520px;border-radius:50%;
+  background:radial-gradient(circle,rgba(55,92,158,.16),transparent 62%);
+  transform:translate3d(var(--mx,50%),var(--my,20%),0);
+  will-change:transform;
 }
 
 .grid-bg{
@@ -188,7 +199,9 @@ h1 span{
 .btn{
   display:inline-flex;align-items:center;gap:9px;padding:13px 26px;
   border-radius:11px;font-size:14.5px;font-weight:600;
-  transition:.18s ease;border:1px solid transparent;
+  border:1px solid transparent;will-change:transform;
+  transition:background .18s ease,color .18s ease,border-color .18s ease,
+    transform .18s ease,box-shadow .18s ease;
 }
 .btn-primary{
   background:var(--text);color:#08080A;
@@ -207,7 +220,7 @@ h1 span{
   background:linear-gradient(170deg,var(--surface-2),var(--surface));
   border:1px solid var(--line);border-radius:18px;overflow:hidden;
   box-shadow:0 40px 90px -40px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.02) inset;
-  animation:float 7s ease-in-out infinite;
+  animation:float 7s ease-in-out infinite;will-change:transform;
 }
 @keyframes float{
   0%,100%{transform:translateY(0)}
@@ -254,6 +267,7 @@ h1 span{
   content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(90deg,transparent,rgba(255,255,255,.14),transparent);
   transform:translateX(-100%);animation:sweep 2.8s linear infinite;
+  will-change:transform;
 }
 @keyframes sweep{to{transform:translateX(100%)}}
 
@@ -291,7 +305,10 @@ h1 span{
 }
 .marquee::before{left:0;background:linear-gradient(90deg,var(--bg),transparent)}
 .marquee::after{right:0;background:linear-gradient(270deg,var(--bg),transparent)}
-.mtrack{display:flex;gap:44px;width:max-content;animation:scroll 32s linear infinite}
+.mtrack{
+  display:flex;gap:44px;width:max-content;
+  animation:scroll 32s linear infinite;will-change:transform;
+}
 .mtrack span{
   font-size:13px;color:var(--dim);white-space:nowrap;
   letter-spacing:.04em;text-transform:uppercase;font-weight:500;
@@ -314,8 +331,9 @@ h2{font-size:clamp(1.7rem,3.4vw,2.4rem);letter-spacing:-.035em;margin-bottom:14p
 [data-reveal]{
   opacity:0;transform:translateY(22px);
   transition:opacity .7s var(--ease),transform .7s var(--ease);
+  will-change:opacity,transform;
 }
-[data-reveal].in{opacity:1;transform:none}
+[data-reveal].in{opacity:1;transform:none;will-change:auto}
 
 /* ---------- BENTO GRID ---------- */
 .bento{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
@@ -330,7 +348,8 @@ h2{font-size:clamp(1.7rem,3.4vw,2.4rem);letter-spacing:-.035em;margin-bottom:14p
 }
 .card{
   position:relative;background:var(--surface);border:1px solid var(--line);
-  border-radius:16px;padding:26px;transition:.25s ease;overflow:hidden;
+  border-radius:16px;padding:26px;overflow:hidden;
+  transition:border-color .25s ease,transform .25s ease,box-shadow .25s ease;
 }
 .card::before{
   content:"";position:absolute;inset:0;opacity:0;transition:opacity .3s;
@@ -345,7 +364,8 @@ h2{font-size:clamp(1.7rem,3.4vw,2.4rem);letter-spacing:-.035em;margin-bottom:14p
 .ico{
   width:38px;height:38px;border-radius:10px;display:grid;place-items:center;
   background:rgba(55,92,158,.16);border:1px solid rgba(169,194,244,.18);
-  margin-bottom:18px;font-size:17px;transition:.25s;
+  margin-bottom:18px;font-size:17px;
+  transition:background .25s ease,border-color .25s ease,transform .25s ease;
 }
 .card:hover .ico{
   background:rgba(55,92,158,.3);border-color:rgba(169,194,244,.4);
