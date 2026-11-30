@@ -155,10 +155,19 @@
     var tx = 0, ty = 0, cx = 0, cy = 0, running = false, seeded = false;
     var EASE = 0.16;   // makin kecil makin halus/berat
     var EPS = 0.4;
+    // Blob di CSS dijangkar di left:50%; top:20% (lihat .spot::before),
+    // jadi --mx/--my adalah OFFSET dari jangkar, bukan posisi absolut.
+    var ax = 0, ay = 0;
+
+    function measure() {
+      var r = hero.getBoundingClientRect();
+      ax = r.width / 2;
+      ay = r.height * 0.2;
+    }
 
     function apply() {
-      spot.style.setProperty('--mx', cx.toFixed(1) + 'px');
-      spot.style.setProperty('--my', cy.toFixed(1) + 'px');
+      spot.style.setProperty('--mx', (cx - ax).toFixed(1) + 'px');
+      spot.style.setProperty('--my', (cy - ay).toFixed(1) + 'px');
     }
 
     // FIX: interpolasi per frame -> gerakan tidak patah saat pointer melompat
@@ -182,14 +191,21 @@
     }
 
     function center() {
-      var r = hero.getBoundingClientRect();
-      return { x: r.width / 2, y: r.height * 0.2 };
+      return { x: ax, y: ay };
     }
 
+    measure();
     var c0 = center();
     tx = cx = c0.x;
     ty = cy = c0.y;
     apply();
+
+    // Jangkar bergeser saat hero berubah ukuran -> ukur ulang lalu gambar ulang.
+    window.addEventListener('resize', function () {
+      measure();
+      if (!seeded) { tx = cx = ax; ty = cy = ay; }
+      apply();
+    }, { passive: true });
 
     hero.addEventListener('pointermove', function (e) {
       var r = hero.getBoundingClientRect();
