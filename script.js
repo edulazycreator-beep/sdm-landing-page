@@ -11,15 +11,34 @@
   /* ---------- 1. SCROLL PROGRESS ---------- */
   var bar = document.getElementById('progress');
   var nav = document.querySelector('nav');
+  var ticking = false;
+  var wasStuck = null;
 
-  function onScroll() {
+  function paint() {
+    ticking = false;
     var h = document.documentElement;
     var max = h.scrollHeight - h.clientHeight;
-    if (bar) bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
-    if (nav) nav.classList.toggle('stuck', h.scrollTop > 8);
+    var p = max > 0 ? h.scrollTop / max : 0;
+    p = p < 0 ? 0 : p > 1 ? 1 : p;
+    // FIX: scaleX (composited) — dulu `width` memicu layout tiap frame
+    if (bar) bar.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+    if (nav) {
+      var stuck = h.scrollTop > 8;
+      if (stuck !== wasStuck) {
+        nav.classList.toggle('stuck', stuck);
+        wasStuck = stuck;
+      }
+    }
+  }
+
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(paint);
   }
   window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
+  window.addEventListener('resize', onScroll, { passive: true });
+  paint();
 
   /* ---------- 2. MOBILE MENU (dengan aria-expanded) ---------- */
   var burger = document.getElementById('burger');
@@ -63,8 +82,18 @@
       });
     }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
 
-    items.forEach(function (el, i) {
-      el.style.transitionDelay = (i % 3) * 70 + 'ms';
+    // FIX: stagger dihitung per grup (induk sama), bukan index global.
+    // Dulu `i % 3` membuat urutan delay acak antar-section.
+    var parents = [], counts = [];
+    items.forEach(function (el) {
+      var pi = parents.indexOf(el.parentNode);
+      if (pi === -1) {
+        parents.push(el.parentNode);
+        counts.push(0);
+        pi = parents.length - 1;
+      }
+      var k = counts[pi]++;
+      el.style.transitionDelay = Math.min(k, 5) * 70 + 'ms';
       io.observe(el);
     });
   } else {
@@ -123,15 +152,58 @@
   var spot = document.querySelector('.spot');
   var hero = document.querySelector('header');
   if (spot && hero && !reduceMotion && window.matchMedia('(pointer:fine)').matches) {
-    var raf = null;
+    var tx = 0, ty = 0, cx = 0, cy = 0, running = false, seeded = false;
+    var EASE = 0.16;   // makin kecil makin halus/berat
+    var EPS = 0.4;
+
+    function apply() {
+      spot.style.setProperty('--mx', cx.toFixed(1) + 'px');
+      spot.style.setProperty('--my', cy.toFixed(1) + 'px');
+    }
+
+    // FIX: interpolasi per frame -> gerakan tidak patah saat pointer melompat
+    function loop() {
+      cx += (tx - cx) * EASE;
+      cy += (ty - cy) * EASE;
+      if (Math.abs(tx - cx) > EPS || Math.abs(ty - cy) > EPS) {
+        apply();
+        requestAnimationFrame(loop);
+      } else {
+        cx = tx; cy = ty;
+        apply();
+        running = false;
+      }
+    }
+
+    function kick() {
+      if (running) return;
+      running = true;
+      requestAnimationFrame(loop);
+    }
+
+    function center() {
+      var r = hero.getBoundingClientRect();
+      return { x: r.width / 2, y: r.height * 0.2 };
+    }
+
+    var c0 = center();
+    tx = cx = c0.x;
+    ty = cy = c0.y;
+    apply();
+
     hero.addEventListener('pointermove', function (e) {
-      if (raf) return;
-      raf = requestAnimationFrame(function () {
-        var r = hero.getBoundingClientRect();
-        spot.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
-        spot.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
-        raf = null;
-      });
+      var r = hero.getBoundingClientRect();
+      tx = e.clientX - r.left;
+      ty = e.clientY - r.top;
+      if (!seeded) { seeded = true; cx = tx; cy = ty; }
+      kick();
+    }, { passive: true });
+
+    hero.addEventListener('pointerleave', function () {
+      var c = center();
+      tx = c.x;
+      ty = c.y;
+      kick();
     });
   }
 
