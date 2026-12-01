@@ -218,15 +218,59 @@ h1 span{
 
 /* ---------- MOCKUP ---------- */
 .mock{
-  max-width:720px;margin:64px auto 0;text-align:left;
+  max-width:720px;margin:64px auto 0;text-align:left;position:relative;
   background:linear-gradient(170deg,var(--surface-2),var(--surface));
-  border:1px solid var(--line);border-radius:18px;overflow:hidden;
+  border:1px solid var(--line);border-radius:18px;
   box-shadow:0 40px 90px -40px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.02) inset;
   animation:float 7s ease-in-out infinite;will-change:transform;
+  transform-style:preserve-3d;
 }
+/* overflow:hidden dimatikan agar preserve-3d tidak di-flatten; sudut tetap rapi */
+.mock-bar{border-radius:17px 17px 0 0}
 @keyframes float{
   0%,100%{transform:translateY(0)}
   50%{transform:translateY(-8px)}
+}
+
+/* ---------- DEPTH 3D (aktif hanya bila .has-3d dari JS) ---------- */
+/* Tilt mockup: hanya transform & opacity yang dianimasikan. */
+.has-3d .mock{
+  animation:none;
+  transform:perspective(1200px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+  transform-origin:50% 50%;
+}
+/* Layer kedalaman: parallax nyata saat tilt */
+.has-3d .mock-bar{transform:translateZ(18px)}
+.has-3d .mock-body{transform:translateZ(0)}
+.has-3d .mock::before{
+  content:"";position:absolute;inset:-70px;border-radius:40px;pointer-events:none;
+  background:radial-gradient(340px circle at 50% 50%,rgba(55,92,158,.30),transparent 72%);
+  transform:translate3d(var(--gx,0px),var(--gy,0px),-60px);
+  opacity:0;transition:opacity .35s ease;z-index:-1;
+}
+.has-3d .mock::after{
+  content:"";position:absolute;inset:0;border-radius:18px;pointer-events:none;
+  background:linear-gradient(115deg,transparent 34%,rgba(255,255,255,.09) 50%,transparent 66%);
+  transform:translate3d(calc(var(--gx,0px) * -1.4),calc(var(--gy,0px) * -1.4),46px);
+  opacity:var(--spec,0);transition:opacity .25s ease;
+}
+.has-3d .mock:hover::before{opacity:1}
+/* Heading: parallax translateZ tipis saat scroll */
+.has-3d header h1,.has-3d section h2{
+  transform:perspective(900px) translateZ(var(--pz,0px));
+  transform-origin:50% 100%;
+}
+
+/* Target keyboard untuk area tabel yang bisa di-scroll */
+.tbl-scroll:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:12px}
+
+/* Fallback statis: tanpa gerak, tetap rapi */
+@media (prefers-reduced-motion: reduce),(pointer: coarse){
+  .mock,.has-3d .mock{animation:none;transform:none}
+  .has-3d .mock-bar,.has-3d .mock-body{transform:none}
+  .has-3d .mock::before,.has-3d .mock::after{display:none}
+  .has-3d header h1,.has-3d section h2{transform:none}
+  [data-reveal]{opacity:1;transform:none;transition:none;will-change:auto}
 }
 .mock-bar{
   display:flex;align-items:center;gap:8px;padding:13px 18px;
@@ -331,7 +375,7 @@ h2{font-size:clamp(1.7rem,3.4vw,2.4rem);letter-spacing:-.035em;margin-bottom:14p
 
 /* ---------- REVEAL ---------- */
 [data-reveal]{
-  opacity:0;transform:translateY(22px);
+  opacity:0;transform:translate3d(0,22px,0) rotateX(4deg);transform-origin:50% 100%;
   transition:opacity .7s var(--ease),transform .7s var(--ease);
   will-change:opacity,transform;
 }
