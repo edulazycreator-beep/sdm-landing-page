@@ -51,6 +51,7 @@
     if (!links || !burger) return;
     links.classList.toggle('open', open);
     burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    burger.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu');
     burger.textContent = open ? '\u2715' : '\u2630';
   }
 
@@ -165,8 +166,9 @@
     document.querySelectorAll('header h1, section h2')
   );
   var finePointer = !!(window.matchMedia && window.matchMedia('(pointer:fine)').matches);
-  var can3d = !reduceMotion && finePointer && 'requestAnimationFrame' in window;
-  var spotOn = !!(spot && hero && !reduceMotion && finePointer);
+  // Static premium layout: do not run legacy pointer effects or heading parallax.
+  var can3d = false;
+  var spotOn = false;
 
   var EASE = 0.16;      // spotlight: makin kecil makin halus/berat
   var TILT_EASE = 0.10; // tilt: damping halus, tidak ketinggalan pointer
