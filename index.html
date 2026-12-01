@@ -19,21 +19,25 @@
 <meta property="og:description" content="Download manager Android native dengan segmented download hingga 16 koneksi dan verifikasi integritas.">
 <meta property="og:url" content="https://edulazycreator-beep.github.io/sdm-landing-page/">
 <meta property="og:image" content="https://edulazycreator-beep.github.io/sdm-landing-page/og.png">
+<meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SDM — Smart Download Manager: pratinjau antarmuka unduhan tersegmentasi di Android">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://edulazycreator-beep.github.io/sdm-landing-page/og.png">
+<meta name="twitter:image:alt" content="SDM — Smart Download Manager untuk Android">
 <meta name="twitter:title" content="SDM — Smart Download Manager">
 <meta name="twitter:description" content="Segmented download hingga 16 koneksi, resume aman, verifikasi checksum.">
 
-<!-- Font: preconnect + display=swap agar tidak blocking render -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- Font: system stack (0 request, tanpa webfont eksternal) -->
 
 <link rel="stylesheet" href="styles.css">
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"SDM — Smart Download Manager","applicationCategory":"UtilitiesApplication","operatingSystem":"Android","offers":{"@type":"Offer","price":"0","priceCurrency":"IDR"},"description":"Download manager Android native dengan segmented download hingga 16 koneksi dan verifikasi checksum."}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Apakah SDM bisa mengunduh video YouTube?","acceptedAnswer":{"@type":"Answer","text":"Build GitHub menyertakan fitur tersebut. Build Play Store tidak, karena kebijakan Google Play."}},{"@type":"Question","name":"Apakah file DRM bisa diunduh?","acceptedAnswer":{"@type":"Answer","text":"Tidak. Hanya HLS yang tidak terproteksi yang bisa di-remux ke MP4."}},{"@type":"Question","name":"Bagaimana jika server tidak mendukung Range request?","acceptedAnswer":{"@type":"Answer","text":"Engine mendeteksi ini dan otomatis fallback ke satu koneksi tunggal."}},{"@type":"Question","name":"Apakah tersedia untuk iOS?","acceptedAnswer":{"@type":"Answer","text":"Belum. SDM adalah aplikasi Android native berbasis Kotlin dan Jetpack Compose."}},{"@type":"Question","name":"Apakah unduhan benar-benar pulih setelah aplikasi ditutup paksa?","acceptedAnswer":{"@type":"Answer","text":"Ya. Checkpoint disimpan ke penyimpanan, sehingga unduhan dapat dilanjutkan setelah proses aplikasi mati."}}]}
 </script>
 </head>
 <body>
@@ -50,6 +54,7 @@
       <a href="#banding">Perbandingan</a>
       <a href="#unduh">Unduh</a>
       <a href="#faq">FAQ</a>
+      <a href="#batasan">Batasan</a>
       <a class="nav-cta" href="https://github.com/edulazycreator-beep/SDM/releases/latest" target="_blank" rel="noopener">Unduh APK</a>
     </div>
     <button class="burger" id="burger" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="navlinks">&#9776;</button>
@@ -108,10 +113,10 @@
     </div>
 
     <div class="stats" data-reveal>
-      <div class="stat"><b data-count="16">0</b><small>Koneksi paralel</small></div>
-      <div class="stat"><b data-count="4">0</b><small>Algoritma checksum</small></div>
-      <div class="stat"><b data-count="5">0</b><small>Profil scheduler</small></div>
-      <div class="stat"><b data-count="2">0</b><small>Bahasa (EN / ID)</small></div>
+      <div class="stat"><b data-count="16">16</b><small>Koneksi paralel</small></div>
+      <div class="stat"><b data-count="4">4</b><small>Algoritma checksum</small></div>
+      <div class="stat"><b data-count="5">5</b><small>Profil scheduler</small></div>
+      <div class="stat"><b data-count="2">2</b><small>Bahasa (EN / ID)</small></div>
     </div>
   </div>
 </header>
@@ -207,7 +212,7 @@
       <h2>Kenapa bukan downloader bawaan browser?</h2>
       <p class="sub">Perbedaan yang terasa saat mengunduh file besar di jaringan tidak stabil.</p>
     </div>
-    <div class="tbl-scroll" data-reveal>
+    <div class="tbl-scroll" data-reveal role="region" aria-label="Tabel perbandingan" tabindex="0">
       <table>
         <caption class="sr-only">Perbandingan kemampuan SDM dengan downloader bawaan browser</caption>
         <thead><tr><th scope="col">Kemampuan</th><th scope="col">SDM</th><th scope="col">Browser bawaan</th></tr></thead>
@@ -275,7 +280,7 @@
       <h2>Yang SDM tidak lakukan</h2>
       <p class="sub">Batas kemampuan yang perlu diketahui sebelum memasang.</p>
     </div>
-    <div class="tbl-scroll" data-reveal>
+    <div class="tbl-scroll" data-reveal role="region" aria-label="Tabel perbandingan" tabindex="0">
       <table>
         <caption class="sr-only">Batasan kemampuan SDM</caption>
         <thead><tr><th scope="col">Batasan</th><th scope="col">Keterangan</th></tr></thead>
