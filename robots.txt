@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://edulazycreator-beep.github.io/sdm-landing-page/sitemap.xml
