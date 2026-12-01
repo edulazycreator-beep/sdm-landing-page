@@ -18,20 +18,13 @@
 <meta property="og:title" content="SDM — Smart Download Manager untuk Android">
 <meta property="og:description" content="Download manager Android native dengan segmented download hingga 16 koneksi dan verifikasi integritas.">
 <meta property="og:url" content="https://edulazycreator-beep.github.io/sdm-landing-page/">
-<meta property="og:image" content="https://edulazycreator-beep.github.io/sdm-landing-page/og.png">
-<meta property="og:image:type" content="image/png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="SDM — Smart Download Manager: pratinjau antarmuka unduhan tersegmentasi di Android">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://edulazycreator-beep.github.io/sdm-landing-page/og.png">
-<meta name="twitter:image:alt" content="SDM — Smart Download Manager untuk Android">
+<meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="SDM — Smart Download Manager">
 <meta name="twitter:description" content="Segmented download hingga 16 koneksi, resume aman, verifikasi checksum.">
 
 <!-- Font: system stack (0 request, tanpa webfont eksternal) -->
 
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="design.css">
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"SDM — Smart Download Manager","applicationCategory":"UtilitiesApplication","operatingSystem":"Android","offers":{"@type":"Offer","price":"0","priceCurrency":"IDR"},"description":"Download manager Android native dengan segmented download hingga 16 koneksi dan verifikasi checksum."}
@@ -66,18 +59,23 @@
   <div class="grid-bg" aria-hidden="true"></div>
   <div class="spot" aria-hidden="true"></div>
   <div class="wrap">
-    <div class="badge"><span class="dot" aria-hidden="true"></span> Android &middot; Kotlin &middot; Jetpack Compose &middot; Material 3</div>
-    <h1><span>Download Smarter.<br>Faster. Better.</span></h1>
+    <div class="hero-copy">
+    <div class="badge"><span class="dot" aria-hidden="true"></span> SMART DOWNLOAD MANAGER / ANDROID</div>
+    <h1>Unduhan besar.<br><span>Kendali penuh.</span></h1>
     <p class="lede">
       Download manager Android native dengan hingga 16 koneksi paralel, pause/resume
       yang aman, dan verifikasi checksum sebelum file ditandai selesai.
     </p>
     <div class="cta">
       <a class="btn btn-primary" href="https://github.com/edulazycreator-beep/SDM/releases/latest" target="_blank" rel="noopener"><span aria-hidden="true">&darr;</span> Unduh APK</a>
-      <a class="btn btn-ghost" href="https://github.com/edulazycreator-beep/SDM" target="_blank" rel="noopener">Lihat Source Code</a>
+      <a class="btn btn-ghost" href="https://github.com/edulazycreator-beep/SDM" target="_blank" rel="noopener">Lihat Source Code <span aria-hidden="true">↗</span></a>
+    </div>
+    <p class="hero-note">Native Android. Kotlin · Jetpack Compose · Material 3.</p>
     </div>
 
-    <div class="mock" role="img" aria-label="Pratinjau antarmuka SDM: tiga unduhan aktif dengan progres tersegmentasi, kecepatan 12,4 MB/s, 6,1 MB/s, dan 2,8 MB/s.">
+    <div class="hero-visual">
+    <div class="visual-caption"><span>ENGINE / SEGMENTED DOWNLOAD</span><span aria-hidden="true">↙</span></div>
+    <div class="mock" role="img" aria-label="Ilustrasi antarmuka unduhan SDM. Nama file, progres, dan kecepatan adalah contoh, bukan hasil pengujian.">
       <div class="mock-bar" aria-hidden="true">
         <span class="mdot"></span><span class="mdot"></span><span class="mdot"></span>
         <span class="mock-title">SDM &middot; Downloads</span>
@@ -111,6 +109,9 @@
         </div>
       </div>
     </div>
+    <p class="mock-disclaimer">Ilustrasi antarmuka · Angka unduhan adalah contoh, bukan benchmark.</p>
+    <div class="engine-note"><span aria-hidden="true">✳</span><div>Tersegmentasi. Tetap terkendali.<small>Hingga 16 koneksi, satu unduhan.</small></div></div>
+    </div>
 
     <div class="stats" data-reveal>
       <div class="stat"><b data-count="16">16</b><small>Koneksi paralel</small></div>
@@ -138,8 +139,8 @@
   <div class="wrap">
     <div data-reveal>
       <div class="eyebrow">Fitur</div>
-      <h2>Dibangun untuk unduhan yang tidak gagal</h2>
-      <p class="sub">Setiap fitur di bawah ini terdokumentasi di repository.</p>
+      <h2>Bukan sekadar<br>tombol download.</h2>
+      <p class="sub">Dari koneksi pertama hingga file terverifikasi. Perangkat yang Anda butuhkan, dalam satu aplikasi.</p>
     </div>
 
     <div class="bento">
@@ -196,7 +197,7 @@
   <div class="wrap">
     <div data-reveal>
       <div class="eyebrow">Cara Kerja</div>
-      <h2>Tiga langkah, tanpa konfigurasi rumit</h2>
+      <h2>Dari link.<br>Ke penyimpanan Anda.</h2>
       <p class="sub">Dari link ke file terverifikasi di penyimpanan Anda.</p>
     </div>
     <div class="steps">
@@ -235,8 +236,8 @@
   <div class="wrap">
     <div data-reveal>
       <div class="eyebrow">Unduh</div>
-      <h2>Rilis terbaru</h2>
-      <p class="sub">Build otomatis dari branch <code style="color:var(--accent)">develop</code>.</p>
+      <h2>Siap mengambil kendali?</h2>
+      <p class="sub">Ambil build terbaru di GitHub Releases. Informasi aset di bawah adalah snapshot build-55.</p>
     </div>
     <div class="dl">
       <div class="dl-main" data-reveal>
@@ -282,7 +283,7 @@
       <h2>Yang SDM tidak lakukan</h2>
       <p class="sub">Batas kemampuan yang perlu diketahui sebelum memasang.</p>
     </div>
-    <div class="tbl-scroll" data-reveal role="region" aria-label="Tabel perbandingan" tabindex="0">
+    <div class="tbl-scroll" data-reveal role="region" aria-label="Batasan kemampuan SDM" tabindex="0">
       <table>
         <caption class="sr-only">Batasan kemampuan SDM</caption>
         <thead><tr><th scope="col">Batasan</th><th scope="col">Keterangan</th></tr></thead>
