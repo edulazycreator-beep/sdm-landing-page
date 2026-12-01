@@ -155,63 +155,105 @@
     sections.forEach(function (s) { io3.observe(s); });
   }
 
-  /* ---------- 6. SPOTLIGHT MENGIKUTI KURSOR ---------- */
+  /* ---------- 6. SATU LOOP rAF BERSAMA ----------
+     spotlight + tilt 3D mockup + parallax heading berbagi satu rAF.
+     Loop berhenti sendiri saat semua nilai sudah konvergen (hemat baterai). */
   var spot = document.querySelector('.spot');
   var hero = document.querySelector('header');
-  if (spot && hero && !reduceMotion && window.matchMedia('(pointer:fine)').matches) {
-    var tx = 0, ty = 0, cx = 0, cy = 0, running = false, seeded = false;
-    var EASE = 0.16;   // makin kecil makin halus/berat
-    var EPS = 0.4;
-    // Blob di CSS dijangkar di left:50%; top:20% (lihat .spot::before),
-    // jadi --mx/--my adalah OFFSET dari jangkar, bukan posisi absolut.
-    var ax = 0, ay = 0;
+  var mock = document.querySelector('.mock');
+  var headings = Array.prototype.slice.call(
+    document.querySelectorAll('header h1, section h2')
+  );
+  var finePointer = !!(window.matchMedia && window.matchMedia('(pointer:fine)').matches);
+  var can3d = !reduceMotion && finePointer && 'requestAnimationFrame' in window;
+  var spotOn = !!(spot && hero && !reduceMotion && finePointer);
 
-    function measure() {
-      var r = hero.getBoundingClientRect();
-      ax = r.width / 2;
-      ay = r.height * 0.2;
+  var EASE = 0.16;      // spotlight: makin kecil makin halus/berat
+  var TILT_EASE = 0.10; // tilt: damping halus, tidak ketinggalan pointer
+  var EPS = 0.4;
+  var rafId = 0;
+
+  // state spotlight (offset dari jangkar .spot::before di left:50%; top:20%)
+  var tx = 0, ty = 0, cx = 0, cy = 0, seeded = false, ax = 0, ay = 0;
+  // state tilt mockup
+  var mrx = 0, mry = 0, trx = 0, trY = 0, mgx = 0, mgy = 0, tgx = 0, tgy = 0;
+  var tiltOn = false;
+
+  function measure() {
+    if (!hero) return;
+    var r = hero.getBoundingClientRect();
+    ax = r.width / 2;
+    ay = r.height * 0.2;
+  }
+
+  function applySpot() {
+    spot.style.setProperty('--mx', (cx - ax).toFixed(1) + 'px');
+    spot.style.setProperty('--my', (cy - ay).toFixed(1) + 'px');
+  }
+
+  function applyTilt() {
+    mock.style.setProperty('--rx', mrx.toFixed(2) + 'deg');
+    mock.style.setProperty('--ry', mry.toFixed(2) + 'deg');
+    mock.style.setProperty('--gx', mgx.toFixed(1) + 'px');
+    mock.style.setProperty('--gy', mgy.toFixed(1) + 'px');
+    mock.style.setProperty('--spec', (0.3 + Math.min(0.45, Math.abs(mgx) / 240)).toFixed(2));
+  }
+
+  // Parallax translateZ tipis pada heading, dihitung dari posisi relatif viewport.
+  function parallaxHeadings() {
+    if (!can3d || !headings.length) return;
+    var vh = window.innerHeight || 1;
+    for (var i = 0; i < headings.length; i++) {
+      var el = headings[i];
+      var r = el.getBoundingClientRect();
+      if (r.bottom < -100 || r.top > vh + 100) continue;
+      var t = (r.top + r.height / 2 - vh / 2) / vh; // -1 .. 1
+      el.style.setProperty('--pz', (-t * 16).toFixed(1) + 'px');
     }
+  }
 
-    function apply() {
-      spot.style.setProperty('--mx', (cx - ax).toFixed(1) + 'px');
-      spot.style.setProperty('--my', (cy - ay).toFixed(1) + 'px');
-    }
+  function frame() {
+    rafId = 0;
+    var busy = false;
 
-    // FIX: interpolasi per frame -> gerakan tidak patah saat pointer melompat
-    function loop() {
+    if (spotOn) {
       cx += (tx - cx) * EASE;
       cy += (ty - cy) * EASE;
-      if (Math.abs(tx - cx) > EPS || Math.abs(ty - cy) > EPS) {
-        apply();
-        requestAnimationFrame(loop);
-      } else {
-        cx = tx; cy = ty;
-        apply();
-        running = false;
-      }
+      if (Math.abs(tx - cx) > EPS || Math.abs(ty - cy) > EPS) busy = true;
+      else { cx = tx; cy = ty; }
+      applySpot();
     }
 
-    function kick() {
-      if (running) return;
-      running = true;
-      requestAnimationFrame(loop);
+    if (tiltOn) {
+      mrx += (trx - mrx) * TILT_EASE;
+      mry += (trY - mry) * TILT_EASE;
+      mgx += (tgx - mgx) * TILT_EASE;
+      mgy += (tgy - mgy) * TILT_EASE;
+      if (Math.abs(trx - mrx) > 0.02 || Math.abs(trY - mry) > 0.02 ||
+          Math.abs(tgx - mgx) > 0.3 || Math.abs(tgy - mgy) > 0.3) busy = true;
+      else { mrx = trx; mry = trY; mgx = tgx; mgy = tgy; }
+      applyTilt();
     }
 
-    function center() {
-      return { x: ax, y: ay };
-    }
+    paint(); // progress bar + nav stuck + parallax heading (hanya bila scroll kotor)
+    if (busy) schedule();
+  }
 
+  function schedule() {
+    if (!rafId) rafId = requestAnimationFrame(frame);
+  }
+
+  if (spotOn) {
     measure();
-    var c0 = center();
-    tx = cx = c0.x;
-    ty = cy = c0.y;
-    apply();
+    tx = cx = ax;
+    ty = cy = ay;
+    applySpot();
 
     // Jangkar bergeser saat hero berubah ukuran -> ukur ulang lalu gambar ulang.
     window.addEventListener('resize', function () {
       measure();
       if (!seeded) { tx = cx = ax; ty = cy = ay; }
-      apply();
+      applySpot();
     }, { passive: true });
 
     hero.addEventListener('pointermove', function (e) {
@@ -219,15 +261,40 @@
       tx = e.clientX - r.left;
       ty = e.clientY - r.top;
       if (!seeded) { seeded = true; cx = tx; cy = ty; }
-      kick();
+      schedule();
     }, { passive: true });
 
     hero.addEventListener('pointerleave', function () {
-      var c = center();
-      tx = c.x;
-      ty = c.y;
-      kick();
+      tx = ax;
+      ty = ay;
+      schedule();
     });
+  }
+
+  /* ---------- 6b. TILT 3D MOCKUP (pointer halus saja) ---------- */
+  if (mock && can3d) {
+    document.documentElement.classList.add('has-3d');
+    tiltOn = true;
+
+    mock.addEventListener('pointermove', function (e) {
+      var r = mock.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      var px = (e.clientX - r.left) / r.width - 0.5;  // -0.5 .. 0.5
+      var py = (e.clientY - r.top) / r.height - 0.5;
+      trx = -py * 12;   // maks ±6deg
+      trY = px * 12;
+      tgx = px * 44;    // geser glow/specular
+      tgy = py * 44;
+      schedule();
+    }, { passive: true });
+
+    mock.addEventListener('pointerleave', function () {
+      trx = 0; trY = 0; tgx = 0; tgy = 0;
+      schedule();
+    });
+
+    // Isi awal supaya tidak ada lompatan saat pointer pertama masuk.
+    applyTilt();
   }
 
   /* ---------- 7. TAHUN FOOTER OTOMATIS ---------- */
