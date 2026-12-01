@@ -11,16 +11,18 @@
   /* ---------- 1. SCROLL PROGRESS ---------- */
   var bar = document.getElementById('progress');
   var nav = document.querySelector('nav');
-  var ticking = false;
   var wasStuck = null;
+  var scrollDirty = true;
 
+  // Dipanggil dari loop rAF bersama (lihat bagian 6): tidak membuat rAF sendiri.
   function paint() {
-    ticking = false;
+    if (!scrollDirty) return false;
+    scrollDirty = false;
     var h = document.documentElement;
     var max = h.scrollHeight - h.clientHeight;
     var p = max > 0 ? h.scrollTop / max : 0;
     p = p < 0 ? 0 : p > 1 ? 1 : p;
-    // FIX: scaleX (composited) — dulu `width` memicu layout tiap frame
+    // scaleX (composited) — dulu `width` memicu layout tiap frame
     if (bar) bar.style.transform = 'scaleX(' + p.toFixed(4) + ')';
     if (nav) {
       var stuck = h.scrollTop > 8;
@@ -29,12 +31,13 @@
         wasStuck = stuck;
       }
     }
+    parallaxHeadings();
+    return false;
   }
 
   function onScroll() {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(paint);
+    scrollDirty = true;
+    schedule();
   }
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll, { passive: true });
