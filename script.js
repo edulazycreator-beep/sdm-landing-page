@@ -105,13 +105,17 @@
 
   function animate(el) {
     var target = parseInt(el.getAttribute('data-count'), 10) || 0;
-    if (reduceMotion) { el.textContent = target; return; }
+    // FIX: mulai dari nilai yang sudah ada di HTML (bukan 0) agar teks SSR
+    // tidak "mundur" ke 0 saat animasi dimulai.
+    var from = parseInt(el.textContent, 10);
+    if (isNaN(from)) from = 0;
+    if (reduceMotion || from === target) { el.textContent = target; return; }
     var start = null, dur = 1100;
     function step(ts) {
       if (start === null) start = ts;
       var p = Math.min((ts - start) / dur, 1);
       var eased = 1 - Math.pow(1 - p, 3);
-      el.textContent = Math.round(target * eased);
+      el.textContent = Math.round(from + (target - from) * eased);
       if (p < 1) requestAnimationFrame(step);
     }
     requestAnimationFrame(step);
